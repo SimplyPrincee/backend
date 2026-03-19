@@ -7,11 +7,15 @@ dotenv.config();
 const app = express();
 
 // MIDDLEWARE
-// Allow your GitHub Pages URL to talk to this server
-app.use(cors()); 
+app.use(cors()); // CRITICAL: Allows your Vue app to connect
 app.use(express.json());
 
-// --- AI MOOD LOGIC ---
+// 🟢 1. Status Route (The UI uses this to show "Online")
+app.get('/', (req, res) => {
+    res.send("Mental Health API is running! 🚀");
+});
+
+// 🤖 2. AI Analysis Route
 app.post('/api/mood/analyze', (req, res) => {
     const { text } = req.body;
     
@@ -19,22 +23,21 @@ app.post('/api/mood/analyze', (req, res) => {
 
     let mood = "Neutral 😐";
     let score = 50;
-
     const lowerText = text.toLowerCase();
     
-    // Keywords for Mock AI Analysis
-    const positiveWords = ["happy", "good", "great", "excited", "well", "amazing", "pass"];
-    const negativeWords = ["sad", "bad", "stressed", "tired", "angry", "fail", "anxious"];
+    // Simple Keyword "AI" Logic
+    const positiveWords = ["happy", "good", "great", "excited", "well", "passed", "love"];
+    const negativeWords = ["sad", "bad", "stressed", "tired", "angry", "failed", "anxious"];
 
     if (positiveWords.some(word => lowerText.includes(word))) {
         mood = "Positive 😊";
-        score = Math.floor(Math.random() * (99 - 70 + 1)) + 70;
+        score = Math.floor(Math.random() * (99 - 75 + 1)) + 75;
     } else if (negativeWords.some(word => lowerText.includes(word))) {
         mood = "Needs Support 💙";
-        score = Math.floor(Math.random() * (40 - 10 + 1)) + 10;
+        score = Math.floor(Math.random() * (45 - 15 + 1)) + 15;
     }
 
-    console.log(`[AI Log] Analyzing: "${text.substring(0, 20)}..." -> Result: ${mood}`);
+    console.log(`[Log] Analyzed: "${text.substring(0, 15)}..." -> ${mood}`);
     
     res.json({ 
         label: mood, 
@@ -43,12 +46,7 @@ app.post('/api/mood/analyze', (req, res) => {
     });
 });
 
-// TEST ROUTE
-app.get('/', (req, res) => {
-    res.send("Mental Health AI Backend is ONLINE 🚀");
-});
-
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => {
-    console.log(`Backend Active on Port ${PORT}`);
+    console.log(`Server heartbeat: Active on Port ${PORT}`);
 });
