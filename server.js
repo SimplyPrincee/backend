@@ -6,45 +6,49 @@ dotenv.config();
 
 const app = express();
 
-// Middleware - This must come BEFORE your routes
-app.use(cors());
+// MIDDLEWARE
+// Allow your GitHub Pages URL to talk to this server
+app.use(cors()); 
 app.use(express.json());
 
-// --- AI MOOD ANALYZER ROUTE ---
+// --- AI MOOD LOGIC ---
 app.post('/api/mood/analyze', (req, res) => {
     const { text } = req.body;
     
-    if (!text) {
-        return res.status(400).json({ error: "Text is required" });
-    }
+    if (!text) return res.status(400).json({ error: "No text provided" });
 
-    // Basic Logic (Mock AI)
-    let mood = "Neutral";
+    let mood = "Neutral 😐";
     let score = 50;
 
-    const positive = ["happy", "good", "great", "excited", "well", "blessed"];
-    const negative = ["sad", "bad", "stressed", "tired", "angry", "anxious"];
-
     const lowerText = text.toLowerCase();
+    
+    // Keywords for Mock AI Analysis
+    const positiveWords = ["happy", "good", "great", "excited", "well", "amazing", "pass"];
+    const negativeWords = ["sad", "bad", "stressed", "tired", "angry", "fail", "anxious"];
 
-    if (positive.some(word => lowerText.includes(word))) {
+    if (positiveWords.some(word => lowerText.includes(word))) {
         mood = "Positive 😊";
-        score = 85;
-    } else if (negative.some(word => lowerText.includes(word))) {
+        score = Math.floor(Math.random() * (99 - 70 + 1)) + 70;
+    } else if (negativeWords.some(word => lowerText.includes(word))) {
         mood = "Needs Support 💙";
-        score = 30;
+        score = Math.floor(Math.random() * (40 - 10 + 1)) + 10;
     }
 
-    console.log(`Analyzed: "${text}" -> Result: ${mood}`);
-    res.json({ label: mood, score: score });
+    console.log(`[AI Log] Analyzing: "${text.substring(0, 20)}..." -> Result: ${mood}`);
+    
+    res.json({ 
+        label: mood, 
+        score: score,
+        timestamp: new Date().toISOString()
+    });
 });
 
-// Root route to test if server is alive
+// TEST ROUTE
 app.get('/', (req, res) => {
-    res.send("Mental Health API is running!");
+    res.send("Mental Health AI Backend is ONLINE 🚀");
 });
 
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+    console.log(`Backend Active on Port ${PORT}`);
 });
